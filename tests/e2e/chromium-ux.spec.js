@@ -75,6 +75,52 @@ test("uses the discussion timer presets and reset controls", async ({ page }) =>
   await expect(page.locator("#timer-display")).toHaveText("01:00");
 });
 
+test("generated timer link opens a display-only timer for the current game", async ({ page, context }) => {
+  await startEightPlayerGame(page);
+  await submitNight(page);
+
+  await expect(page.getByRole("heading", { name: "Day phase" })).toBeVisible();
+
+  const timerLink = await page.locator("#timer-display-link").inputValue();
+  expect(timerLink).toContain("timer.html?game=");
+
+  const timerPage = await context.newPage();
+  await timerPage.goto(timerLink);
+
+  await expect(timerPage.locator("#public-timer-display")).toHaveText("05:00");
+  await expect(timerPage.locator("#public-timer-status")).toHaveText("Paused");
+  await expect(timerPage.locator("#public-timer-round")).toHaveText("Round 1");
+  await expect(timerPage.getByRole("button")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "1 min" }).click();
+  await expect(timerPage.locator("#public-timer-display")).toHaveText("01:00");
+
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(timerPage.locator("#public-timer-status")).toHaveText("Running");
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(timerPage.locator("#public-timer-status")).toHaveText("Paused");
+});
+
+test("each new game receives a different timer display link", async ({ page }) => {
+  await startEightPlayerGame(page);
+  await submitNight(page);
+  const firstTimerLink = await page.locator("#timer-display-link").inputValue();
+
+  await page.getByRole("button", { name: "New game" }).click();
+  await startSession(page, 8);
+  await assignRoles(page, {
+    1: "mafia",
+    2: "doctor",
+    3: "sheriff",
+  });
+  await submitNight(page);
+  const secondTimerLink = await page.locator("#timer-display-link").inputValue();
+
+  expect(secondTimerLink).toContain("timer.html?game=");
+  expect(secondTimerLink).not.toBe(firstTimerLink);
+});
+
 test("saves an in-progress game into previous games without ending it", async ({ page }) => {
   await startEightPlayerGame(page);
   await submitNight(page, { check: 4 });

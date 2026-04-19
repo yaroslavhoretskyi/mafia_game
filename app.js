@@ -9,6 +9,7 @@ const ROLE_LABELS = {
 
 const HISTORY_KEY = "mafia-mayor-history";
 const CURRENT_SESSION_KEY = "mafia-mayor-current-session";
+const TIMER_STATE_PREFIX = "mafia-mayor-timer-";
 
 const state = {
   currentScreen: "start",
@@ -19,6 +20,8 @@ const state = {
   timer: {
     seconds: 300,
     remaining: 300,
+    remainingAtStart: 300,
+    startedAt: null,
     intervalId: null,
     running: false,
   },
@@ -48,6 +51,7 @@ const els = {
   aliveCounts: document.querySelector("#alive-counts"),
   nightPanel: document.querySelector("#night-panel"),
   dayPanel: document.querySelector("#day-panel"),
+  dayTimerPanel: document.querySelector("#day-timer-panel"),
   nightForm: document.querySelector("#night-form"),
   nightRows: document.querySelector("#night-action-rows"),
   dayForm: document.querySelector("#day-form"),
@@ -71,6 +75,9 @@ const els = {
   timerDisplay: document.querySelector("#timer-display"),
   timerToggle: document.querySelector("#timer-toggle"),
   timerReset: document.querySelector("#timer-reset"),
+  timerDisplayLink: document.querySelector("#timer-display-link"),
+  copyTimerLinkButton: document.querySelector("#copy-timer-link-button"),
+  timerLinkMessage: document.querySelector("#timer-link-message"),
 };
 
 function createSession(playerCount) {
@@ -202,6 +209,7 @@ function renderGame() {
 
   els.nightPanel.hidden = !isNight || isFinished;
   els.dayPanel.hidden = !isDay || isFinished;
+  els.dayTimerPanel.hidden = !isDay || isFinished;
   els.saveSessionButton.disabled = false;
   els.endGameButton.disabled = isFinished;
 
@@ -210,6 +218,7 @@ function renderGame() {
   if (isDay) {
     renderVoteRows();
   }
+  renderTimerLink();
   renderLog();
   renderWinner();
   persistCurrentSession();
@@ -301,7 +310,7 @@ function renderVoteRows(players = alivePlayers(), votersCount = getAvailableVote
         <label class="vote-row">
           <span>
             <strong>#${player.id} ${escapeHtml(player.name)}${player.checkedRound ? ` *R${player.checkedRound}` : ""}</strong>
-            <span class="player-meta">${ROLE_LABELS[player.role] || "Civil"} · ${votersCount} votes available</span>
+            <span class="player-meta vote-meta">${ROLE_LABELS[player.role] || "Civil"} · ${votersCount} votes available</span>
           </span>
           <span class="vote-input-wrap">
             <input type="number" min="0" max="${votersCount}" step="1" value="0" data-votes-for="${player.id}" />
@@ -516,6 +525,7 @@ function endGame() {
   }
 
   stopTimer();
+  publishTimerState();
   state.session.status = "finished";
   state.session.winner = "ended";
   state.session.endedManually = true;
@@ -760,6 +770,7 @@ function renderHistory() {
 
 function resetGame() {
   stopTimer();
+  clearTimerState();
   clearCurrentSession();
   state.session = null;
   state.tiedPlayerIds = [];
@@ -780,7 +791,10 @@ function resetTimer(seconds = state.timer.seconds) {
   stopTimer();
   state.timer.seconds = seconds;
   state.timer.remaining = seconds;
+  state.timer.remainingAtStart = seconds;
+  state.timer.startedAt = null;
   renderTimer();
+  publishTimerState();
 }
 
 function startTimer() {
@@ -788,9 +802,13 @@ function startTimer() {
     return;
   }
   state.timer.running = true;
+  state.timer.startedAt = Date.now();
+  state.timer.remainingAtStart = state.timer.remaining;
   els.timerToggle.textContent = "Pause";
+  publishTimerState();
   state.timer.intervalId = window.setInterval(() => {
-    state.timer.remaining = Math.max(0, state.timer.remaining - 1);
+    const elapsed = Math.floor((Date.now() - state.timer.startedAt) / 1000);
+    state.timer.remaining = Math.max(0, state.timer.remainingAtStart - elapsed);
     renderTimer();
 
     if (state.timer.remaining === 0) {
@@ -800,18 +818,94 @@ function startTimer() {
 }
 
 function stopTimer() {
+  if (state.timer.running && state.timer.startedAt !== null) {
+    const elapsed = Math.floor((Date.now() - state.timer.startedAt) / 1000);
+    state.timer.remaining = Math.max(0, state.timer.remainingAtStart - elapsed);
+  }
+
   if (state.timer.intervalId !== null) {
     window.clearInterval(state.timer.intervalId);
   }
   state.timer.intervalId = null;
   state.timer.running = false;
+  state.timer.startedAt = null;
+  state.timer.remainingAtStart = state.timer.remaining;
   els.timerToggle.textContent = "Start";
+  renderTimer();
+  publishTimerState();
 }
 
 function renderTimer() {
   const minutes = Math.floor(state.timer.remaining / 60);
   const seconds = state.timer.remaining % 60;
   els.timerDisplay.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function getTimerStateKey() {
+  return state.session ? `${TIMER_STATE_PREFIX}${state.session.id}` : null;
+}
+
+function getTimerDisplayUrl() {
+  if (!state.session) {
+    return "";
+  }
+
+  const url = new URL("timer.html", window.location.href);
+  url.searchParams.set("game", state.session.id);
+  return url.href;
+}
+
+function renderTimerLink() {
+  if (!els.timerDisplayLink || !state.session) {
+    return;
+  }
+
+  els.timerDisplayLink.value = getTimerDisplayUrl();
+}
+
+function publishTimerState() {
+  if (!state.session) {
+    return;
+  }
+
+  const key = getTimerStateKey();
+  const timerState = {
+    sessionId: state.session.id,
+    round: state.session.round,
+    status: state.session.status,
+    running: state.timer.running,
+    duration: state.timer.seconds,
+    remaining: state.timer.remaining,
+    remainingAtStart: state.timer.remainingAtStart,
+    startedAt: state.timer.startedAt,
+    updatedAt: Date.now(),
+  };
+
+  localStorage.setItem(key, JSON.stringify(timerState));
+}
+
+function clearTimerState() {
+  const key = getTimerStateKey();
+  if (key) {
+    localStorage.removeItem(key);
+  }
+}
+
+async function copyTimerLink() {
+  const link = getTimerDisplayUrl();
+  if (!link) {
+    return;
+  }
+
+  els.timerDisplayLink.value = link;
+
+  try {
+    await navigator.clipboard.writeText(link);
+    els.timerLinkMessage.textContent = "Timer link copied.";
+  } catch {
+    els.timerDisplayLink.select();
+    els.timerLinkMessage.textContent = "Copy the selected timer link.";
+  }
 }
 
 function escapeHtml(value) {
@@ -844,6 +938,7 @@ els.sessionForm.addEventListener("submit", (event) => {
   }
 
   els.countError.textContent = "";
+  clearTimerState();
   clearCurrentSession();
   state.session = createSession(playerCount);
   renderSetupRows();
@@ -893,6 +988,7 @@ els.timerToggle.addEventListener("click", () => {
   }
 });
 els.timerReset.addEventListener("click", () => resetTimer());
+els.copyTimerLinkButton.addEventListener("click", copyTimerLink);
 document.querySelectorAll(".timer-preset").forEach((button) => {
   button.addEventListener("click", () => setTimer(Number(button.dataset.minutes)));
 });

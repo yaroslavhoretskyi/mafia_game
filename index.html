@@ -115,6 +115,25 @@
 
         <div id="winner-banner" class="winner-banner" hidden></div>
 
+        <div id="day-timer-panel" class="day-timer-panel" hidden>
+          <div class="timer-box">
+            <div>
+              <p class="eyebrow">Discussion</p>
+              <h3 id="timer-display">05:00</h3>
+            </div>
+            <div class="timer-actions">
+              <button type="button" class="secondary-button timer-preset" data-minutes="1">1 min</button>
+              <button type="button" class="secondary-button timer-preset" data-minutes="3">3 min</button>
+              <button type="button" class="secondary-button timer-preset" data-minutes="5">5 min</button>
+              <button type="button" id="timer-toggle" class="primary-button">Start</button>
+              <button type="button" id="timer-reset" class="secondary-button">Reset</button>
+              <button type="button" id="copy-timer-link-button" class="secondary-button">Copy timer link</button>
+            </div>
+          </div>
+          <input id="timer-display-link" class="visually-hidden" type="text" readonly aria-label="Timer display link" />
+          <p id="timer-link-message" class="player-meta" aria-live="polite"></p>
+        </div>
+
         <div class="game-grid">
           <section class="players-panel">
             <div class="section-heading compact">
@@ -151,20 +170,6 @@
             </div>
 
             <div id="day-panel" hidden>
-              <div class="timer-box">
-                <div>
-                  <p class="eyebrow">Discussion</p>
-                  <h3 id="timer-display">05:00</h3>
-                </div>
-                <div class="timer-actions">
-                  <button type="button" class="secondary-button timer-preset" data-minutes="1">1 min</button>
-                  <button type="button" class="secondary-button timer-preset" data-minutes="3">3 min</button>
-                  <button type="button" class="secondary-button timer-preset" data-minutes="5">5 min</button>
-                  <button type="button" id="timer-toggle" class="primary-button">Start</button>
-                  <button type="button" id="timer-reset" class="secondary-button">Reset</button>
-                </div>
-              </div>
-
               <form id="day-form">
                 <p class="rule-note">
                   Enter votes for alive players. A unique highest vote eliminates that player. Ties can

@@ -21,6 +21,15 @@
   display: none !important;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -52,7 +61,7 @@ input:disabled {
 }
 
 .app-shell {
-  width: min(1180px, calc(100% - 32px));
+  width: min(1480px, calc(100% - 24px));
   margin: 0 auto;
   padding: 28px 0 48px;
 }
@@ -188,8 +197,8 @@ select {
 
 .primary-button,
 .secondary-button {
-  min-height: 44px;
-  padding: 10px 16px;
+  min-height: 40px;
+  padding: 8px 14px;
 }
 
 .primary-button {
@@ -246,7 +255,7 @@ table {
 
 th,
 td {
-  padding: 12px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--line);
   text-align: left;
 }
@@ -316,34 +325,40 @@ tr:last-child td {
 
 .game-grid {
   display: grid;
-  grid-template-columns: minmax(260px, 0.9fr) minmax(320px, 1.35fr);
-  gap: 18px;
+  grid-template-columns: minmax(300px, 420px) minmax(520px, 1fr);
+  gap: 14px;
 }
 
 .players-panel,
 .phase-panel,
 .history-log {
-  padding: 18px;
+  padding: 14px;
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 8px;
 }
 
+.players-panel h2,
+.phase-panel h2,
+.history-log h2 {
+  font-size: 1.55rem;
+}
+
 .player-list {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .player-card {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
-  min-height: 62px;
-  padding: 12px;
+  min-height: 52px;
+  padding: 9px 10px;
   background: #ffffff;
   border: 1px solid var(--line);
-  border-left: 5px solid var(--accent);
+  border-left: 4px solid var(--accent);
   border-radius: 8px;
 }
 
@@ -363,23 +378,24 @@ tr:last-child td {
 
 .player-name {
   font-weight: 850;
+  line-height: 1.2;
 }
 
 .player-meta {
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.86rem;
 }
 
 .status-chip,
 .pill {
   display: inline-flex;
   align-items: center;
-  min-height: 30px;
-  padding: 4px 9px;
+  min-height: 28px;
+  padding: 3px 8px;
   border-radius: 8px;
   color: var(--accent-strong);
   background: #dcebe2;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 800;
 }
 
@@ -403,12 +419,23 @@ tr:last-child td {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-  padding: 14px;
+  gap: 12px;
+  padding: 12px;
   background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+.day-timer-panel {
+  margin-bottom: 14px;
+}
+
+.day-timer-panel .player-meta {
+  margin: 6px 0 0;
+}
+
+.timer-box h3 {
+  font-size: 1.75rem;
 }
 
 .timer-actions {
@@ -418,17 +445,17 @@ tr:last-child td {
 
 .vote-list {
   display: grid;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .vote-row {
   display: grid;
-  grid-template-columns: 1fr 150px;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  gap: 10px;
   align-items: center;
-  min-height: 58px;
-  padding: 10px 12px;
+  min-height: 0;
+  padding: 8px 10px;
   background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -436,11 +463,22 @@ tr:last-child td {
 
 .vote-input-wrap {
   display: grid;
-  gap: 5px;
+  gap: 3px;
+}
+
+.vote-meta {
+  display: inline-block;
+  margin-left: 4px;
+}
+
+.vote-input-wrap input {
+  min-height: 38px;
+  padding: 7px 10px;
 }
 
 .vote-input-wrap small {
   color: var(--muted);
+  font-size: 0.78rem;
   font-weight: 750;
 }
 
@@ -482,6 +520,37 @@ tr:last-child td {
 
 .history-log li {
   line-height: 1.45;
+}
+
+.timer-display-body {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+}
+
+.timer-display-shell {
+  width: min(760px, calc(100% - 28px));
+}
+
+.timer-display-card {
+  padding: 34px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.timer-display-card h1 {
+  margin: 10px 0;
+  font-size: 6rem;
+}
+
+.timer-display-status {
+  margin: 0 0 8px;
+  color: var(--accent-strong);
+  font-size: 1.25rem;
+  font-weight: 850;
 }
 
 @media (max-width: 820px) {
@@ -538,5 +607,9 @@ tr:last-child td {
 
   h2 {
     font-size: 1.65rem;
+  }
+
+  .timer-display-card h1 {
+    font-size: 4rem;
   }
 }

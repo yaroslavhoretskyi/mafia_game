@@ -48,6 +48,8 @@ npm run test:e2e:ui
 - Continue Game appears for unfinished games after reload.
 - Manual End game saves to previous games and clears Continue Game.
 - Timer presets and controls behave predictably.
+- A generated per-game timer link opens a display-only timer page.
+- Each new game receives a different timer display link.
 - Automatic Mafia/Civilian win conditions stop the game.
 - Random tie elimination records the death round.
 - Previous Games can be opened/closed cleanly.

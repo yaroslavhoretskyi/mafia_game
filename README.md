@@ -28,6 +28,7 @@ The app is static: it runs from `index.html` and stores data in the browser with
 - Dead players show the round they died.
 - Day phase:
   - Discussion timer presets: 1, 3, and 5 minutes
+  - Display-only timer link generated per game
   - Vote entry
   - Tie handling
   - Revote
@@ -41,6 +42,12 @@ The app is static: it runs from `index.html` and stores data in the browser with
 - Manual End Game button.
 - Continue Game support for unfinished sessions.
 - Previous games saved in local browser history.
+
+## Timer Display Link
+
+Each game gets a unique timer display link during the Day phase. The link opens `timer.html` and shows only the discussion timer, with no mayor controls.
+
+Because the app is static and has no backend, live timer updates work through browser `localStorage`. This is best for opening the display link in another tab/window or another screen using the same browser and origin. A future backend would be needed for live timer sync across different devices.
 
 ## Project Structure
 
@@ -123,6 +130,7 @@ The Chromium tests open the actual app page and click through user flows, includ
 - Random tie elimination
 - No-vote day advancement
 - Timer controls
+- Per-game timer display links
 - Win conditions
 - Continue Game
 - Manual End Game
