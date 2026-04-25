@@ -2,7 +2,15 @@
 
 A simple browser app that helps a mayor run a Mafia game. It tracks setup, roles, night actions, day voting, deaths, Sheriff checks, win conditions, game history, and in-progress sessions.
 
-The app is static: it runs from `index.html` and stores data in the browser with `localStorage`.
+The app is static and stores data in the browser with `localStorage`.
+
+## Versions
+
+- `v1/` contains the first implementation.
+- `v2/` contains a simpler implementation with a cleaner mayor flow.
+- The root `index.html` is a version picker.
+
+Recommended version: `v2/`.
 
 ## Features
 
@@ -28,7 +36,6 @@ The app is static: it runs from `index.html` and stores data in the browser with
 - Dead players show the round they died.
 - Day phase:
   - Discussion timer presets: 1, 3, and 5 minutes
-  - Display-only timer link generated per game
   - Vote entry
   - Tie handling
   - Revote
@@ -43,28 +50,28 @@ The app is static: it runs from `index.html` and stores data in the browser with
 - Continue Game support for unfinished sessions.
 - Previous games saved in local browser history.
 
-## Timer Display Link
-
-Each game gets a unique timer display link during the Day phase. The link opens `timer.html` and shows only the discussion timer, with no mayor controls.
-
-Because the app is static and has no backend, live timer updates work through browser `localStorage`. This is best for opening the display link in another tab/window or another screen using the same browser and origin. A future backend would be needed for live timer sync across different devices.
-
 ## Project Structure
 
 ```txt
 .
-├── app.js
 ├── index.html
+├── app.js
 ├── styles.css
 ├── assets/
 │   ├── moon-card.svg
 │   └── table-pattern.svg
+├── v1/
+│   ├── app.js
+│   ├── index.html
+│   └── styles.css
+├── v2/
+│   ├── app.js
+│   ├── index.html
+│   └── styles.css
 ├── tests/
 │   ├── README.md
 │   └── e2e/
-│       ├── chromium-ux.spec.js
-│       ├── click-through.spec.js
-│       └── mafia-mayor.spec.js
+│       └── versions.spec.js
 ├── package.json
 ├── package-lock.json
 ├── playwright.config.js
@@ -73,10 +80,16 @@ Because the app is static and has no backend, live timer updates work through br
 
 ## Run Locally
 
-Open `index.html` directly in a browser:
+Open the version picker:
 
 ```txt
 file:///path/to/mafia-game/index.html
+```
+
+Or open v2 directly:
+
+```txt
+file:///path/to/mafia-game/v2/index.html
 ```
 
 No build step or local server is required.
@@ -130,7 +143,6 @@ The Chromium tests open the actual app page and click through user flows, includ
 - Random tie elimination
 - No-vote day advancement
 - Timer controls
-- Per-game timer display links
 - Win conditions
 - Continue Game
 - Manual End Game
@@ -178,9 +190,8 @@ Before deploying, run:
 
 ```sh
 node --check app.js
-node --check tests/e2e/mafia-mayor.spec.js
-node --check tests/e2e/chromium-ux.spec.js
-node --check tests/e2e/click-through.spec.js
+node --check tests/e2e/versions.spec.js
+node --check v2/app.js
 npx playwright test --project=chromium
 ```
 

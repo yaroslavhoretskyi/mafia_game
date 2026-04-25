@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mafia Mayor</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="top-band">
+        <div class="brand-row">
+          <img src="assets/moon-card.svg" alt="" class="brand-mark" />
+          <div>
+            <p class="eyebrow">Mayor console</p>
+            <h1>Mafia Mayor</h1>
+          </div>
+        </div>
+        <p class="lead">
+          Run the night calls, day votes, saves, checks, and win conditions from one quiet place.
+        </p>
+      </section>
+
+      <section id="start-screen" class="screen is-active">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">New game</p>
+            <h2>Start a session</h2>
+          </div>
+          <button type="button" id="view-history-button" class="secondary-button">Previous games</button>
+        </div>
+
+        <div id="continue-panel" class="history-card continue-card" hidden>
+          <div>
+            <p class="eyebrow">In progress</p>
+            <strong id="continue-summary">A game is waiting.</strong>
+            <p id="continue-details" class="rule-note"></p>
+          </div>
+          <button type="button" id="continue-game-button" class="primary-button">Continue Game</button>
+        </div>
+
+        <form id="session-form" class="setup-form">
+          <label for="player-count">Players, not counting the mayor</label>
+          <div class="input-row">
+            <input id="player-count" name="playerCount" type="number" min="0" step="1" value="8" />
+            <button type="submit" class="primary-button">Start Session</button>
+          </div>
+          <p id="count-error" class="form-message" aria-live="polite"></p>
+          <p class="rule-note">
+            The mayor narrates and is not counted. The rule guide recommends at least 4 players, with
+            8 or more feeling better.
+          </p>
+        </form>
+
+        <div id="history-panel" class="history-panel" hidden>
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">Archive</p>
+              <h2>Previous games</h2>
+            </div>
+            <button type="button" id="clear-history-button" class="secondary-button danger">Clear</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <section id="setup-screen" class="screen">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Setup</p>
+            <h2>Assign roles</h2>
+          </div>
+          <button type="button" id="back-to-start-button" class="secondary-button">Back</button>
+        </div>
+
+        <p class="rule-note">
+          Leave a role blank and it becomes civil when the game starts. Use the name field if the mayor
+          wants real player names instead of numbers.
+        </p>
+
+        <form id="roles-form">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>Name</th>
+                  <th>Role</th>
+                </tr>
+              </thead>
+              <tbody id="setup-player-rows"></tbody>
+            </table>
+          </div>
+          <p id="roles-error" class="form-message" aria-live="polite"></p>
+          <div class="action-row">
+            <button type="button" id="auto-fill-roles-button" class="secondary-button">Suggested roles</button>
+            <button type="submit" class="primary-button">Start Game</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="game-screen" class="screen">
+        <div class="game-header">
+          <div>
+            <p id="phase-eyebrow" class="eyebrow">Round 1</p>
+            <h2 id="phase-title">Night phase</h2>
+            <p id="phase-helper" class="rule-note"></p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="save-session-button" class="secondary-button">Save</button>
+            <button type="button" id="end-game-button" class="secondary-button danger">End game</button>
+            <button type="button" id="new-game-button" class="secondary-button danger">New game</button>
+          </div>
+        </div>
+
+        <div id="winner-banner" class="winner-banner" hidden></div>
+
+        <div class="game-grid">
+          <section class="players-panel">
+            <div class="section-heading compact">
+              <div>
+                <p class="eyebrow">Players</p>
+                <h2>Table</h2>
+              </div>
+              <div id="alive-counts" class="pill"></div>
+            </div>
+            <div id="players-list" class="player-list"></div>
+          </section>
+
+          <section class="phase-panel">
+            <div id="night-panel">
+              <form id="night-form">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Player</th>
+                        <th>Killed</th>
+                        <th id="healed-column-header">Healed</th>
+                        <th id="checked-column-header">Checked</th>
+                      </tr>
+                    </thead>
+                    <tbody id="night-action-rows"></tbody>
+                  </table>
+                </div>
+                <p class="rule-note">
+                  If the healed player is the Mafia target, nobody dies. Sheriff checks add a marker.
+                </p>
+                <button type="submit" class="primary-button">Submit Night</button>
+              </form>
+            </div>
+
+            <div id="day-panel" hidden>
+              <div class="timer-box">
+                <div>
+                  <p class="eyebrow">Discussion</p>
+                  <h3 id="timer-display">05:00</h3>
+                </div>
+                <div class="timer-actions">
+                  <button type="button" class="secondary-button timer-preset" data-minutes="1">1 min</button>
+                  <button type="button" class="secondary-button timer-preset" data-minutes="3">3 min</button>
+                  <button type="button" class="secondary-button timer-preset" data-minutes="5">5 min</button>
+                  <button type="button" id="timer-toggle" class="primary-button">Start</button>
+                  <button type="button" id="timer-reset" class="secondary-button">Reset</button>
+                </div>
+              </div>
+
+              <form id="day-form">
+                <p class="rule-note">
+                  Enter votes for alive players. A unique highest vote eliminates that player. Ties can
+                  be handled with a revote, randomizer, or no elimination.
+                </p>
+                <div id="vote-rows" class="vote-list"></div>
+                <button type="submit" class="primary-button">Submit Vote</button>
+              </form>
+
+              <div id="tie-panel" class="tie-panel" hidden>
+                <p id="tie-message"></p>
+                <div id="tie-candidates" class="candidate-row"></div>
+                <div class="action-row">
+                  <button type="button" id="revote-button" class="secondary-button">Revote tied players</button>
+                  <button type="button" id="random-eliminate-button" class="secondary-button">Random eliminate</button>
+                  <button type="button" id="no-elimination-button" class="primary-button">No elimination</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="history-log">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">Timeline</p>
+              <h2>Game log</h2>
+            </div>
+          </div>
+          <ol id="game-log"></ol>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

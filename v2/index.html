@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mafia Mayor v2</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Mafia Mayor v2</p>
+          <h1>Run the table</h1>
+        </div>
+        <div class="top-actions">
+          <button id="continue-game" class="ghost" hidden>Continue game</button>
+          <button id="new-game" class="danger" hidden>New game</button>
+        </div>
+      </header>
+
+      <section id="start-view" class="view active">
+        <div class="panel intro-panel">
+          <div>
+            <h2>Start session</h2>
+            <p>The mayor is not counted as a player. Minimum 4 players.</p>
+          </div>
+          <form id="start-form" class="start-form" novalidate>
+            <label for="player-count">Players</label>
+            <input id="player-count" type="number" min="4" step="1" value="8" />
+            <button type="submit">Create session</button>
+            <p id="start-error" class="error" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <section id="setup-view" class="view">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Setup</p>
+              <h2>Players and roles</h2>
+            </div>
+            <button id="suggest-roles" class="ghost">Suggested roles</button>
+          </div>
+          <p>Leave role blank and it becomes Civil.</p>
+          <form id="setup-form">
+            <div id="setup-list" class="setup-list"></div>
+            <p id="setup-error" class="error" aria-live="polite"></p>
+            <div class="button-row">
+              <button type="button" id="back-start" class="ghost">Back</button>
+              <button type="submit">Start game</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="game-view" class="view">
+        <section class="game-status">
+          <div>
+            <p id="round-label" class="eyebrow">Round 1</p>
+            <h2 id="phase-title">Night</h2>
+            <p id="phase-note">Choose night actions and submit.</p>
+          </div>
+          <div class="button-row">
+            <button id="save-game" class="ghost">Save</button>
+            <button id="end-game" class="danger">End game</button>
+          </div>
+        </section>
+
+        <section id="timer-panel" class="timer-panel" hidden>
+          <div>
+            <p class="eyebrow">Discussion</p>
+            <strong id="timer-display">05:00</strong>
+          </div>
+          <div class="timer-buttons">
+            <button class="ghost preset" data-minutes="1">1 min</button>
+            <button class="ghost preset" data-minutes="3">3 min</button>
+            <button class="ghost preset" data-minutes="5">5 min</button>
+            <button id="timer-toggle">Start</button>
+            <button id="timer-reset" class="ghost">Reset</button>
+          </div>
+        </section>
+
+        <div id="winner" class="winner" hidden></div>
+
+        <div class="game-grid">
+          <section class="panel players-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Players</p>
+                <h2>Table</h2>
+              </div>
+              <span id="alive-summary" class="pill"></span>
+            </div>
+            <div id="players" class="players"></div>
+          </section>
+
+          <section class="panel action-panel">
+            <div id="night-actions">
+              <h2>Night actions</h2>
+              <form id="night-form" class="action-form">
+                <label>
+                  Mafia kills
+                  <select id="mafia-target"></select>
+                </label>
+                <label>
+                  Doctor saves
+                  <select id="doctor-save"></select>
+                </label>
+                <label>
+                  Sheriff checks
+                  <select id="sheriff-check"></select>
+                </label>
+                <button type="submit">Submit night</button>
+              </form>
+            </div>
+
+            <div id="day-actions" hidden>
+              <h2>Day vote</h2>
+              <p>Enter votes. If the top vote is tied, choose revote, random, or no elimination.</p>
+              <form id="day-form">
+                <div id="vote-list" class="vote-list"></div>
+                <button type="submit">Submit vote</button>
+              </form>
+              <div id="tie-panel" class="tie-panel" hidden>
+                <p id="tie-message"></p>
+                <div class="button-row">
+                  <button id="revote" class="ghost">Revote</button>
+                  <button id="random-kill" class="ghost">Random eliminate</button>
+                  <button id="no-kill">No elimination</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel log-panel history-log">
+          <div class="panel-head compact">
+            <div>
+              <p class="eyebrow">Timeline</p>
+              <h2>Game log</h2>
+            </div>
+          </div>
+          <ol id="log"></ol>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
